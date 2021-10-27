@@ -1,22 +1,34 @@
-# Racket pretty printer
+# Racket Pretty Printer
 
-This repo contains two packages: core which is used as a command line tool and vscode which is a vscode extension.
+A Haskell command-line formatter for Racket source files and a VS Code extension that runs it.
 
-## core
+> **Deprecated.** This project is kept for historical reference. For current Racket formatting, see [`raco fmt`](https://docs.racket-lang.org/fmt/).
 
-This is a command line tool used to pretty print racket src files. (based on *A prettier printer Philip Wadler*
+## Command line
 
-Inside core folder, make sure you have haskell `stack` command in path and call `stack install`. 
-Then call `racket-pretty-printer --help` for full command line usage.
+Build the CLI from the repository root with [Stack](https://docs.haskellstack.org/). The project uses LTS 16.11 and GHC 8.8.3.
 
-## vscode
+```sh
+(cd core && stack install)
+```
 
-Search `racket-pretty-printer` inside vscode extension market.
-Use command `racket-pretty` inside vscode, or turn on `format-on-save`.
+On macOS, the pinned compiler is available for x86-64. [GHC 8.8.3 downloads](https://www.haskell.org/ghc/download_ghc_8_8_3.html)
 
-# TODO
+With `racket-pretty-printer` on your `PATH`, use `--help` for all options.
 
-- options
-- config file support
+```sh
+racket-pretty-printer --stdin < example.rkt
+racket-pretty-printer --file example.rkt --width 100 --ribbon 0.6
+racket-pretty-printer --file example.rkt --inplace
+```
 
+The CLI writes to stdout by default. `--inplace` writes the formatted output back to the input file. The parser supports a subset of Racket syntax. A parse error is reported on stderr with a nonzero exit status.
 
+## VS Code
+
+Install [Racket Pretty Printer from the Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=shuumatsu.racket-pretty-printer). See the [extension README](vscode/README.md) for setup and settings.
+
+## References
+
+- Philip Wadler, [*A prettier printer*](https://homepages.inf.ed.ac.uk/wadler/papers/prettier/prettier.pdf)
+- [CLI license](core/LICENSE)

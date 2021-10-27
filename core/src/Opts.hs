@@ -1,6 +1,5 @@
 module Opts where
 
-import Data.Text (Text)
 import Options.Applicative
 
 data Opts = Options {optsInput :: Input, optsWidth :: Int, optsRibbon :: Double}
@@ -17,7 +16,7 @@ input = fileInput <|> stdInput
       FileInput
         <$> strOption
           (long "file" <> short 'f' <> metavar "FILENAME" <> help "Input file")
-        <*> switch (long "inplace" <> help "Where to modify inplace")
+        <*> switch (long "inplace" <> help "Write formatted output back to the input file")
 
     stdInput :: Parser Input
     stdInput = flag' StdInput (long "stdin" <> help "Read from stdin")
@@ -50,6 +49,6 @@ optsInfo =
   info
     (opts <**> helper)
     ( fullDesc
-        <> progDesc "pretty print lisp programs"
-        <> header "lisp-pretty-printer - a pretty printer for lisp"
+        <> progDesc "Format Racket source files"
+        <> header "racket-pretty-printer"
     )

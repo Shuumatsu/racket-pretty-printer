@@ -2,53 +2,38 @@
 
 module Main where
 
-import Control.Monad (forM_)
-import Data.Attoparsec.Text
-  ( IResult (..),
-    eitherResult,
-    endOfInput,
-    parse,
-    parseOnly,
-  )
+import Data.Attoparsec.Text (endOfInput, parseOnly)
 import Data.Text (Text)
 import qualified Data.Text as Text
-import Data.Text.IO (hGetContents, hPutStrLn)
 import qualified Data.Text.IO as Text.IO
 import Data.Text.Prettyprint.Doc
   ( LayoutOptions (..),
     PageWidth (..),
-    hardline,
     layoutPretty,
-    layoutSmart,
     pretty,
   )
-import Data.Text.Prettyprint.Doc.Render.Text (renderIO, renderStrict)
-import Options.Applicative
-import Opts
-import Parser
-import Pretty
-import System.IO (stderr, stdin, stdout)
+import Data.Text.Prettyprint.Doc.Render.Text (renderStrict)
+import Options.Applicative (execParser)
+import Opts (Input (..), Opts (..), optsInfo)
+import Parser (parseProg)
+import Pretty ()
+import System.Exit (die)
 
-readContents :: Opts -> IO Text
-readContents (Options (FileInput filepath _) _ _) = Text.IO.readFile filepath
-readContents (Options StdInput _ _) = hGetContents stdin
+readContents :: Input -> IO Text
+readContents (FileInput path _) = Text.IO.readFile path
+readContents StdInput = Text.IO.getContents
 
 main :: IO ()
 main = do
-  parsedOps <- execParser optsInfo
-  let layoutOptions =
-        LayoutOptions $
-          AvailablePerLine (optsWidth parsedOps) (optsRibbon parsedOps)
-  contents <- Text.strip <$> readContents parsedOps
+  options <- execParser optsInfo
+  let input = optsInput options
+      layoutOptions = LayoutOptions (AvailablePerLine (optsWidth options) (optsRibbon options))
+      render = renderStrict . layoutPretty layoutOptions . pretty
+  contents <- Text.strip <$> readContents input
   case parseOnly (parseProg <* endOfInput) contents of
-    Right exprs ->
-      let prettied =
-            Text.intercalate "\n\n" $
-              fmap
-                (renderStrict . layoutPretty layoutOptions . pretty)
-                exprs
-       in case parsedOps of
-            (Options (FileInput filepath True) _ _) ->
-              Text.IO.writeFile filepath prettied
-            _ -> Text.IO.putStrLn prettied
-    Left err -> hPutStrLn stderr $ Text.pack err
+    Left message -> die message
+    Right expressions -> do
+      let formatted = Text.intercalate "\n\n" (map render expressions)
+      case input of
+        FileInput path True -> Text.IO.writeFile path formatted
+        _ -> Text.IO.putStrLn formatted

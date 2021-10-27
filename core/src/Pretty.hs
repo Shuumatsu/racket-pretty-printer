@@ -7,7 +7,6 @@ import Data.Double.Conversion.Text (toShortest)
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Data.Text.Prettyprint.Doc
-import Data.Text.Prettyprint.Doc.Render.Text
 
 instance Pretty LispVal where
   pretty = group . prettyLispVal
@@ -16,14 +15,12 @@ comment :: Doc ann
 comment = pretty ("; " :: Text)
 
 values :: [LispVal] -> Doc ann
-values xs =
+values (first : rest@(_ : _ : _)) =
   group $
-    if length xs > 2
-      then
-        prettyLispVal (head xs)
-          <> softline
-          <> align (vsep (fmap prettyLispVal (tail xs)))
-      else align $ vsep (fmap prettyLispVal xs)
+    prettyLispVal first
+      <> softline
+      <> align (vsep (map prettyLispVal rest))
+values xs = group (align (vsep (map prettyLispVal xs)))
 
 prettyLispVal :: LispVal -> Doc ann
 prettyLispVal (Languge x) = pretty ("#lang " <> x)

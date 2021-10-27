@@ -1,9 +1,5 @@
-# Change Log
+# Changelog
 
-All notable changes to the "racket-pretty-printer" extension will be documented in this file.
+## Unreleased
 
-Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how to structure this file.
-
-## [Unreleased]
-
-- Initial release
+- Report formatter failures and leave the document intact.
